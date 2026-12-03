@@ -19,15 +19,15 @@ function resizeCanvas() {
     let elipse_r_x = (canvas.width) / 14; // radiusX von elipse
     let elipse_r_y = ((canvas.width) / 14) / 2; //radiusY von elipse
     elipse_locations = [
-        { x: canvas.width * 0.2, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.2, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.2, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.5, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.5, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.5, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.8, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.8, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
-        { x: canvas.width * 0.8, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0 },
+        { x: canvas.width * 0.2, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.2, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.2, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.8, y: canvas.height * 0.2, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.8, y: canvas.height * 0.5, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
+        { x: canvas.width * 0.8, y: canvas.height * 0.8, radiusX: elipse_r_x, radiusY: elipse_r_y, photo: null, timeleft: 0, color: null, points: 0 },
     ];
     drawGame();
 }
@@ -39,16 +39,57 @@ function drawGame() {
     for (let i = 0; i < elipse_locations.length; i++) {
         drawEllipse(ctx, elipse_locations[i].x, elipse_locations[i].y, elipse_locations[i].radiusX, elipse_locations[i].radiusY);
         if (elipse_locations[i].photo !== null) {
+            if(elipse_locations[i].color !== null){
+                ctx.shadowColor = elipse_locations[i].color
+                ctx.shadowBlur = 20
+            }
             ctx.drawImage(elipse_locations[i].photo, elipse_locations[i].x - 1.6 * elipse_locations[i].radiusX, elipse_locations[i].y - 4 * elipse_locations[i].radiusY, elipse_locations[i].radiusX * 3, elipse_locations[i].radiusX * 3);
+            ctx.shadowBlur = 0
         }
 
     }
 }
 
+function randomBorder(i) {
+    let r = Math.random();
+    if (r > 0.45) {
+        elipse_locations[i].color = null;
+        elipse_locations[i].points = 1;
+    }
+    else if (r > 0.10) {
+        elipse_locations[i].color = 'green';
+        elipse_locations[i].points = 2;
+    }
+    else if (r > 0.025) {
+        elipse_locations[i].color = 'purple';
+        elipse_locations[i].points = 5;
+    }
+    else {
+        elipse_locations[i].color = 'gold';
+        elipse_locations[i].points = 10;
+    }
+
+}
+
 function showRandomImage() {
-    let position = Math.floor(Math.random() * elipse_locations.length)
+    let empty = [];
+    for (let i = 0; i < elipse_locations.length; i++){
+        if(elipse_locations[i].photo == null){
+            empty.push(i);
+        }
+    }
+
+    let emptyposition = Math.floor(Math.random() * empty.length);
+    let position = empty[emptyposition];
     elipse_locations[position].photo = images[Math.floor(Math.random() * images.length)];
     elipse_locations[position].timeleft = staytimer;
+    if (mode == 2){
+        randomBorder(position);
+    }
+    else {
+        elipse_locations[position].color= null;
+        elipse_locations[position].points = 1;
+    }
     for (let i = 0; i < elipse_locations.length; i++) {
         if (elipse_locations[i].photo != null) {
             elipse_locations[i].timeleft = elipse_locations[i].timeleft - popupSpeed;
@@ -128,11 +169,12 @@ function onCanvasClick(event) {
             if ((x1 < event.offsetX && event.offsetX < x2) && (y1 < event.offsetY && event.offsetY < y2)) {
                 //console.log("Clicked in");
                 elipse_locations[i].photo = null;
-                score ++;
-                //console.log(score);
+                score += elipse_locations[i].points;
+                console.log(score);
                 drawGame();
                 updateHud();
                 //console.log(elipse_locations[i].photo);
+
             }
         }
     }
