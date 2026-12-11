@@ -2,6 +2,7 @@ function showScreen(screenName) {
     console.log("Showing screen: " + screenName);
     document.getElementById("start").style.display = "none";
     document.getElementById("igra").style.display = "none";
+    document.getElementById("shop").style.display = "none";
     document.getElementById(screenName).style.display = "block";
 }
 function updateHud() {
