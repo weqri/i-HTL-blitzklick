@@ -1,8 +1,13 @@
-let selectedhammer = 0;
+let selectedhammer = Number(localStorage.getItem("selectedhammer"));
 
 if (localStorage.getItem("shopmoney") != null) {
     shopmoney = Number(localStorage.getItem("shopmoney"));
 }
+
+function applyCursor() {
+    document.body.style.cursor = `url('${hammerlist[selectedhammer].image}'), auto`;
+}
+
 function addGuthaben(shoppoints) {
     shopmoney += shoppoints;
     localStorage.setItem("shopmoney", shopmoney);
@@ -11,10 +16,10 @@ function addGuthaben(shoppoints) {
 function showGuthaben() {
     let guthaben = document.getElementById("guthaben");
     let shop_guthaben = document.getElementById("shop-guthaben");
-    if (guthaben != null){
+    if (guthaben != null) {
         guthaben.innerText = "Guthaben: " + shopmoney + "€";
     }
-    if (shop_guthaben != null){
+    if (shop_guthaben != null) {
         shop_guthaben.innerText = "Guthaben: " + shopmoney + "€";
 
     }
@@ -85,16 +90,17 @@ if (localStorage.getItem("ownedHammers") != null) {
         hammerlist[savedHammers[i]].owned = true;
     }
 }
+applyCursor();
 
 
 function drawShop() {
     let hammers = document.getElementById("hammers");
     hammers.innerHTML = "";
-    for(let i = 0; i < hammerlist.length; i++){
+    for (let i = 0; i < hammerlist.length; i++) {
         let hammer = hammerlist[i];
         let buttontext;
-        if (hammer.owned){
-            if (i == selectedhammer){
+        if (hammer.owned) {
+            if (i == selectedhammer) {
                 buttontext = "Ausgewählt";
             }
             else {
@@ -114,14 +120,14 @@ function drawShop() {
     }
 }
 
-function clickHammer(i){
+function clickHammer(i) {
     let hammer = hammerlist[i];
-    if (hammer.owned){
+    if (hammer.owned) {
         selectedhammer = i;
         drawShop();
     }
     else {
-        if (shopmoney >= hammer.price){
+        if (shopmoney >= hammer.price) {
             shopmoney -= hammer.price;
             hammer.owned = true;
             localStorage.setItem("shopmoney", shopmoney);
@@ -135,18 +141,20 @@ function clickHammer(i){
         if (hammerlist[j].owned) {
             savedHammers.push(j);
         }
-        
+
     }
+    localStorage.setItem("selectedhammer", selectedhammer);
     localStorage.setItem("ownedHammers", JSON.stringify(savedHammers));
+    applyCursor();
 }
 
-function openShop(){
+function openShop() {
     drawShop();
     showScreen("shop");
 }
 
 const backToStartButton = document.getElementById("back-to-start");
-backToStartButton.addEventListener("click", function() {
+backToStartButton.addEventListener("click", function () {
     showScreen("start");
 });
 
